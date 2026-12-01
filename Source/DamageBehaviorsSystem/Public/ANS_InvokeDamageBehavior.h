@@ -120,7 +120,7 @@ public:
 	virtual void NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference) override;
 
 	// DEPRECATED use Tag
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Default", DisplayName="Name (DEPRECATED use Tag)")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Default", DisplayName="Name (DEPRECATED use Tag)", meta=(EditCondition="false", DeprecatedProperty, DeprecationMessage="Use Tag instead."))
 	FString Name = FString("DmgBehDefault");
 
 	// Use this field in ANS (single tag)

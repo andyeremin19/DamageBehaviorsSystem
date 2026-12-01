@@ -14,6 +14,16 @@
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(DamageBehavior)
 
+namespace
+{
+	bool MatchesRegistrator(const FDBSHitRegistratorsToActivateSource& Selection, const UCapsuleHitRegistrator* Registrator)
+	{
+		return !Selection.HitRegistratorTags.IsEmpty()
+			? Registrator->Tags.HasAnyExact(Selection.HitRegistratorTags)
+			: Selection.HitRegistratorsNames.Contains(Registrator->GetName());
+	}
+}
+
 // Registering for tick from the constructor ensures IsInGameThread(), and DamageBehaviors are Instanced
 // subobjects that the async loading thread constructs while streaming their owning actor in.
 // So we start as Never and turn ticking on in Init(), which always runs on the game thread.
@@ -373,7 +383,7 @@ void UDamageBehavior::Tick(float DeltaTime)
 				continue;
 			}
 
-			if (!HitRegistratorsToActivate->HitRegistratorsNames.Contains(CapsuleHitRegistrator->GetName()))
+			if (!MatchesRegistrator(*HitRegistratorsToActivate, CapsuleHitRegistrator))
 			{
 				continue;
 			}
@@ -417,7 +427,7 @@ void UDamageBehavior::MakeActive_Implementation(bool bShouldActivate, const FIns
 			
 			for (UCapsuleHitRegistrator* CapsuleHitRegistrator : CapsuleHitRegistratorsSource.CapsuleHitRegistrators)
 			{
-				if (HitRegistratorsToActivate->HitRegistratorsNames.Contains(CapsuleHitRegistrator->GetName()))
+				if (MatchesRegistrator(*HitRegistratorsToActivate, CapsuleHitRegistrator))
 				{
 					CapsuleHitRegistrator->SetIsHitRegistrationEnabled(bShouldActivate, HitDetectionSettings);
 				}

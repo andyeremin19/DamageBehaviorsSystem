@@ -57,7 +57,7 @@ public:
 
 	// Name was DEPRECATED use "Tags"
 	// Description должен совпадать с названием атаки в дереве поведения для удобства 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="DamageBehavior", DisplayName="Description (Name DEPRECATED use Tags)")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="DamageBehavior", DisplayName="Description (Name DEPRECATED use Tags)", meta=(EditCondition="false", DeprecatedProperty, DeprecationMessage="Use Tags instead."))
 	FString Description = "";
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="DamageBehavior", meta=(Categories = "DamageBehaviors"))

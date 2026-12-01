@@ -62,4 +62,13 @@ void FDBSEditorDamageBehaviorDetails::CustomizeChildren(
 				FString::Printf(TEXT("Registrator names for \"%s\""), *SourceName)))
 			.ShowPropertyButtons(true);
 	}
+
+	if (TSharedPtr<IPropertyHandle> TagsHandle =
+		StructPropertyHandle->GetChildHandle(GET_MEMBER_NAME_CHECKED(
+			FDBSHitRegistratorsToActivateSource, HitRegistratorTags)))
+	{
+		StructBuilder.AddProperty(TagsHandle.ToSharedRef())
+			.DisplayName(FText::FromString(FString::Printf(TEXT("%s Tags"), *SourceName)))
+			.ToolTip(FText::FromString(TEXT("When set, tags replace name matching for this source.")));
+	}
 }

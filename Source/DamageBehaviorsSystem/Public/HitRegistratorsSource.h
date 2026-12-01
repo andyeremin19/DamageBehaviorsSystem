@@ -38,6 +38,9 @@ struct FDBSHitRegistratorsToActivateSource
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<FString> HitRegistratorsNames = {};
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(Categories="DamageBehaviors.HitBox"))
+	FGameplayTagContainer HitRegistratorTags;
+
 	bool operator==(const FString& SourceName_In) const
 	{
 		return SourceName == SourceName_In;

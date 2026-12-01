@@ -40,12 +40,18 @@ git submodule update --remote
 > - Blueprint Library
 >   - `UDamageBehaviorsSystemBlueprintLibrary`
 
+### Transition to gameplay tags
+
+Use `InvokeDamageBehaviorByTag` and `GetDamageBehaviorByTag` for new behaviors. Legacy name functions remain available but deprecated; existing `Description` and notify `Name` values are retained and displayed read-only in the editor. Existing writable Blueprint setters for `Description` are retained; the notify state class is const and its properties are Blueprint read-only.
+
+For hit registrators, assign `DamageBehaviors.HitBox.*` tags to each capsule and select `HitRegistratorTags` for a source. If that selection is non-empty, only exact tag matches are used; legacy capsule names are ignored for that source. If it is empty, legacy name matching remains unchanged. The existing animation-editor preview still uses legacy names until the preview is redesigned.
+
 ### `UDamageBehaviorsComponent`
 
 Attach to an actor to host and control `UDamageBehavior` instances.
 
 - **Properties**
-  - `DamageBehaviors` (Instanced): list of behaviors; each has a `Name` used to invoke.
+  - `DamageBehaviors` (Instanced): list of behaviors, identified by gameplay tags.
 
 - **Delegates**
   - `OnHitAnything(DamageBehavior, DamageBehaviorName, HitRegistratorHitResult, CapsuleHitRegistrator, Payload)`
@@ -62,12 +68,12 @@ Usage: Place capsules (`UCapsuleHitRegistrator`) on your actor or its equipment,
 Defines how hits are detected and processed while active.
 
 - **Fields**
-  - `Name`: identifier used by notify/component.
+  - `Tags`: gameplay tags used to identify the behavior. `Description` is the legacy name.
   - `HitDetectionSettings`: `EDamageBehaviorHitDetectionType` = `ByTrace` or `ByEntering`, plus overlap options and collision profile for entering mode.
   - `bAutoHandleDamage`: auto call into your damage pipeline (AI-friendly).
   - `bInvokeDamageBehaviorOnStart`: utility for ability-driven flows.
   - `bAttachEnemiesToCapsuleWhileActive`: optional attach behavior during active window.
-  - `HitRegistrators to Activate`: per-Source list of capsule names to enable.
+  - `HitRegistrators to Activate`: per-source capsule tag selection, with a legacy name fallback.
   - `Comment`: free text.
 
 - **Blueprint Events**
@@ -103,7 +109,7 @@ Hit modes:
 
 Anim notify state to open/close behavior windows.
 
-- `Name`: behavior name to invoke.
+- `Tag`: behavior tag to invoke. `Name` is retained for legacy assets.
 - `TargetSources`: map of SourceName -> enabled; if empty, defaults to `ThisActor`.
 - `Payload`: `FInstancedStruct` passed into behavior for custom data.
 
@@ -126,10 +132,10 @@ Project Settings -> `DamageBehaviorsSystemSettings`:
 
 1) Add `UDamageBehaviorsComponent` to your character/weapon blueprint.
 2) Add `UDamageBehavior` entries in `DamageBehaviors` and configure:
-   - Name, HitDetectionSettings
-   - HitRegistrators to Activate per Source (names must match your capsule component names)
+   - Tags and HitDetectionSettings
+   - HitRegistrators to Activate per Source (matching tags, or legacy component names if tags are empty)
 3) Place `UCapsuleHitRegistrator` components on your actor/equipment and set their collision profile.
-4) In your attack montage, add `UANS_InvokeDamageBehavior` spanning the hit window and set `Name` + `TargetSources`.
+4) In your attack montage, add `UANS_InvokeDamageBehavior` spanning the hit window and set `Tag` + `TargetSources`.
 5) Optionally handle `OnHitAnything` on the component or `OnHitRegistered` on the behavior to apply damage/effects.
 
 Tips:
