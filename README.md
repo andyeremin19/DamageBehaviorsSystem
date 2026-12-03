@@ -46,6 +46,16 @@ Use `InvokeDamageBehaviorByTag` and `GetDamageBehaviorByTag` for new behaviors. 
 
 For hit registrators, assign `DamageBehaviors.HitBox.*` tags to each capsule and select `HitRegistratorTags` for a source. If that selection is non-empty, only exact tag matches are used; legacy capsule names are ignored for that source. If it is empty, legacy name matching remains unchanged. The existing animation-editor preview still uses legacy names until the preview is redesigned.
 
+### Source configuration
+
+`ThisActor` is always available as both the legacy name and `DamageBehaviors.Source.ThisActor`. Add other sources using `SourcesPreset` (`UDBSSourcesDataAsset`) and/or `AdditionalSources` on the component; additional entries take priority over preset entries with the same identity. A definition can carry both a source tag and a legacy name, allowing existing string-based calls to address it. Legacy project-settings evaluators remain enabled by default via `bUseLegacyGlobalEvaluators`.
+
+New `UDBSSourceFinder` classes resolve an actor through their class default object; `LegacyEvaluatorClass` can also be used as a CDO-based adapter. Existing global evaluators continue to work. A source actor can implement `UDamageBehaviorsInterface::ResolveDamageBehaviorsComponent` to redirect component lookup; without a usable result, lookup falls back to the actor's component.
+
+Use `InvokeDamageBehaviorByTagFromSources` or the notify's `TargetSourceTags` for tag-based source selection. A nonempty `TargetSourceTags` replaces `TargetSources`; otherwise the existing name-based selection remains in use. Empty source selections target `ThisActor`. When equipment changes during a forwarded window, the end call closes the originally opened behavior; the new equipment is picked up on the next window, not automatically during the current one. Capsule sources are refreshed when a new window opens through the component. Animation-editor preview remains on the legacy path until its redesign.
+
+In a behavior's **Hit Registrators to Activate** row, **Effective Source** lists the component's available sources. Selecting one updates both identifiers without changing the configured hit registrators. A global legacy evaluator with no explicit `SourceTag` also accepts `DamageBehaviors.Source.<SourceName>` if that tag is registered by the project. Repeated End calls for a recorded window do not reach newly equipped actors.
+
 ### `UDamageBehaviorsComponent`
 
 Attach to an actor to host and control `UDamageBehavior` instances.
@@ -110,7 +120,8 @@ Hit modes:
 Anim notify state to open/close behavior windows.
 
 - `Tag`: behavior tag to invoke. `Name` is retained for legacy assets.
-- `TargetSources`: map of SourceName -> enabled; if empty, defaults to `ThisActor`.
+- `TargetSources`: legacy map of SourceName -> enabled; if none are enabled, defaults to `ThisActor`.
+- `TargetSourceTags`: source tags; when nonempty, replaces `TargetSources`.
 - `Payload`: `FInstancedStruct` passed into behavior for custom data.
 
 Editor Preview: in Animation editors the notify can spawn configured DebugActors and draw capsules for fast authoring.

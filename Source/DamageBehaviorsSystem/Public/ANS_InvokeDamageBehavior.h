@@ -127,8 +127,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Default", meta=(Categories = "DamageBehaviors"))
 	FGameplayTag Tag;
 
+	// LEGACY: sources by name. Used when TargetSourceTags is empty.
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Default")
 	TMap<FString, bool> TargetSources;
+
+	// Sources by tag. When not empty, it replaces TargetSources.
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Default", meta=(Categories="DamageBehaviors.Source"))
+	FGameplayTagContainer TargetSourceTags;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Default")
 	FInstancedStruct Payload;
@@ -145,6 +150,8 @@ private:
 	void DrawCapsules(UWorld* WorldContextObject, USkeletalMeshComponent* MeshComp);
 
 	TArray<FString> GetDamageBehaviorSourcesList() const;
+
+	void InvokeOnMeshOwner(USkeletalMeshComponent* MeshComp, bool bShouldActivate) const;
 
 	void ApplyLegacyMigration();
 };

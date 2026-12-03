@@ -99,7 +99,13 @@
 
 ## Этап 2 — Sources
 
-### Как сейчас
+> **Совместимый вариант этапа 2:** новые finder, интерфейс, preset и теги вводятся рядом со строками и существующими evaluator BP. Глобальные evaluators и настройки не удаляются, `bUseLegacyGlobalEvaluators` включён по умолчанию. Описанные ниже первоначальные предложения по удалению и массовому переводу отложены до отдельного решения. Интерфейсная функция называется `ResolveDamageBehaviorsComponent`, чтобы не конфликтовать с существующими методами проекта.
+>
+> `AdditionalSources` имеет приоритет над `SourcesPreset`, затем используются legacy evaluators. `ThisActor` доступен всегда. Новый `TargetSourceTags` при непустом значении заменяет выбор через прежний `TargetSources`; пустой список источников означает `ThisActor`. При закрытии перенаправленного окна используется исходный behavior, а не заново найденное оружие; окно на новое оружие автоматически не переносится. Снимок капсул обновляется при открытии нового окна через компонент, но не в середине активного окна. Editor preview остаётся legacy до этапа 3.
+>
+> Плагин объявляет `DamageBehaviors.Source.ThisActor`; Godreaper объявляет `DamageBehaviors.Source.RightHandWeapon` и `DamageBehaviors.Source.LeftHandWeapon` в `Config/Tags/DamageBehaviors.ini`. Если у legacy evaluator не задан явный `SourceTag`, зарегистрированный `DamageBehaviors.Source.<SourceName>` работает как алиас без изменений BP. Редакторский picker `Effective Source` показывает эффективный набор компонента; выбор меняет только идентификаторы текущей строки, сохраняя настройки капсул. Повторный `End` не направляется на новое оружие: запись о закрытии сохраняется до следующего успешного `Begin`.
+
+### Исходное состояние до этапа 2
 
 Две разные роли свалены в одно слово «source»:
 
@@ -212,20 +218,13 @@ UDamageBehaviorsComponent
 
 `bAutoHandleDamage` сейчас ничего не наносит (подписка без условия, `ProcessHit` только noise). Не чинить «заодно» — отдельная задача после этапов 1–2.
 
-### Этап 2 — порядок работ
+### Этап 2 — критерии приёмки совместимого варианта
 
-1. Тесты на: preset ∪ additional, ThisActor всегда, finder через CDO (без нового UObject), интерфейс-override DBC, смена source-актора между Invoke, пустой ANS → ThisActor, self-recursion guard сохранить.
-2. Интерфейс + finder CDO + DataAsset рядом со старыми evaluator’ами.
-3. Контент Godreaper: два BP evaluator’а → finder-классы; пресеты DataAsset на игрока/врагов; settings очистить.
-4. Удалить `UDamageBehaviorsSourceEvaluator`, `DamageBehaviorsSourcesEvaluators`, `SyncSourcesFromSettings`, строковый `SourceName` / `DEFAULT_DAMAGE_BEHAVIOR_SOURCE`.
-5. Нативные теги `DamageBehaviors.Source.ThisActor|RightHand|LeftHand` — Right/Left объявляет проект, ThisActor — плагин.
-
-### Этап 2 готов, когда
-
-- Никакого `NewObject<UDamageBehaviorsSourceEvaluator>`.
-- Settings больше не содержат каталог source’ов.
-- Компонент без preset имеет только ThisActor.
-- Тесты зелёные, включая смену оружия между окнами.
+- Без объявленных источников и с выключенным legacy-реестром доступен только `ThisActor`. Если реестр включён, старые глобальные evaluators и их экземпляры остаются рабочими.
+- Новые `FinderClass` и адаптер `LegacyEvaluatorClass` разрешают актор через CDO; редакторский picker строит тот же набор идентификаторов без разрешения акторов и создания экземпляров evaluator.
+- Строковые селекторы и `TargetSources` продолжают работать. Проектные теги рук адресуют те же legacy evaluators без переписывания Blueprint.
+- При swap закрывается исходное окно. Повторный End не затрагивает новое оружие; следующий Begin использует текущую экипировку и обновляет набор капсул.
+- Весь automation-набор `DamageBehaviorsSystem` проходит. Очистка settings/evaluators и миграция Blueprint, монтажей и пресетов в этот этап не входят.
 
 ---
 

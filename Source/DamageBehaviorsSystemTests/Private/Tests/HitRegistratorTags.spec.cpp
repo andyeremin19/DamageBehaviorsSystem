@@ -147,6 +147,35 @@ void FDBSHitRegistratorTagsSpec::Define()
 		}
 	});
 
+	It("prefers a tagged source row over an earlier legacy name row", [this]()
+	{
+		DBSHitRegistratorTagsTests::FFixture F;
+		if (!TestNotNull(TEXT("world"), F.World)) return;
+		const FGameplayTag SourceTag = UGameplayTagsManager::Get().AddNativeGameplayTag(FName(TEXT("DamageBehaviors.Source.TestHand")));
+		F.Registrator->Tags.AddTag(TAG_DBSTestHitBoxBlade);
+		FDBSHitRegistratorsToActivateSource Legacy;
+		Legacy.SourceName = TEXT("Hand");
+		Legacy.HitRegistratorTags.AddTag(TAG_DBSTestHitBoxOther);
+		FDBSHitRegistratorsToActivateSource Tagged;
+		Tagged.SourceTag = SourceTag;
+		Tagged.HitRegistratorTags.AddTag(TAG_DBSTestHitBoxBlade);
+		F.Behavior->HitRegistratorsToActivateBySource = { Legacy, Tagged };
+		FDBSHitRegistratorsSource Source;
+		Source.SourceName = TEXT("Hand");
+		Source.SourceTag = SourceTag;
+		Source.Actor = F.Owner;
+		Source.CapsuleHitRegistrators.Add(F.Registrator);
+		F.Behavior->Init(F.Owner, { Source });
+		AActor* Target = F.SpawnTarget();
+		F.Behavior->MakeActive(true, FInstancedStruct());
+		TestTrue(TEXT("tagged row enables the capsule"), F.Registrator->IsHitRegistrationEnabled());
+		F.Registrator->SetWorldLocation(FVector(200, 0, 0));
+		F.Behavior->Tick(0.016f);
+		TestTrue(TEXT("tagged row controls trace tick"), F.Observer->Contains(Target));
+		F.Behavior->MakeActive(false, FInstancedStruct());
+		TestFalse(TEXT("tagged row disables the capsule"), F.Registrator->IsHitRegistrationEnabled());
+	});
+
 	It("selects each source independently and ignores unconfigured sources", [this]()
 	{
 		DBSHitRegistratorTagsTests::FFixture F;
