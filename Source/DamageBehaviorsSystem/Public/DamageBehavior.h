@@ -21,6 +21,23 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnDamageBehaviorHitRegistered,
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInvokeEnd, bool, bHitAnything);
 
+UENUM(BlueprintType)
+enum class ENDBNoiseTag : uint8
+{
+	Loud,
+	Quiet,
+};
+
+inline FName NoiseTagToName(ENDBNoiseTag Tag)
+{
+	switch (Tag)
+	{
+	case ENDBNoiseTag::Loud:  return TEXT("Loud");
+	case ENDBNoiseTag::Quiet: return TEXT("Quiet");
+	}
+	return NAME_None;
+}
+
 USTRUCT(BlueprintType)
 struct FDBSNoiseEventOnDamageSettings
 {
@@ -30,10 +47,10 @@ struct FDBSNoiseEventOnDamageSettings
 	float Loudness = 1.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float MaxRange = 10 * 100; // 10m
+	float MaxRange = 0.f; 
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FName Tag = NAME_None;
+	ENDBNoiseTag Tag = ENDBNoiseTag::Loud;
 };
 
 /**

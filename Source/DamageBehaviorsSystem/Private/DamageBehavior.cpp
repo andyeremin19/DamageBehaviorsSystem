@@ -520,7 +520,7 @@ bool UDamageBehavior::ProcessHit_Implementation(
 			NoiseEventOnHitSettings.Loudness,
 			Instigator,
 			NoiseEventOnHitSettings.MaxRange,
-			NoiseEventOnHitSettings.Tag);
+			NoiseTagToName(NoiseEventOnHitSettings.Tag));
 	}
 	
 	return true;
